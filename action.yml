@@ -1,0 +1,81 @@
+name: VersionLock
+description: Send the project's lockfiles to VersionLock, and fail the job on vulnerable dependencies.
+author: Vallic
+branding:
+  icon: lock
+  color: blue
+
+inputs:
+  token:
+    description: The site's token, from its page in VersionLock. Keep it in a secret.
+    required: true
+  fail-on:
+    description: 'Fail the job when open findings reach this severity: critical, high, medium, low, any or none.'
+    default: none
+  scope:
+    description: deployed (what the site runs now) or repository (what the code on a branch says).
+    default: deployed
+  wait:
+    description: How long to wait for the result, such as 2m. 0 sends and stops.
+    default: 2m
+  root:
+    description: The project's folder; paths are sent relative to it.
+    default: .
+  recursive:
+    description: Look for lockfiles in subfolders too (true or false).
+    default: 'false'
+  files:
+    description: Lockfiles to send, one per line, instead of every lockfile in root.
+    default: ''
+  runtime:
+    description: Runtimes as product=version, one per line, such as php=8.3.14.
+    default: ''
+  platform:
+    description: The site's framework or CMS as product=version, such as drupal=11.2.5.
+    default: ''
+  url:
+    description: The API address.
+    default: https://versionlock.com/api/v1
+  version:
+    description: The CLI release to use, such as 1.0.0, or latest.
+    default: latest
+
+runs:
+  using: composite
+  steps:
+    - name: Install the VersionLock CLI
+      shell: bash
+      env:
+        VERSION: ${{ inputs.version }}
+        DEST: ${{ runner.temp }}/versionlock
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        sh "$ACTION_PATH/scripts/install.sh"
+        echo "$DEST" >> "$GITHUB_PATH"
+
+    - name: Send the lockfiles
+      shell: bash
+      env:
+        VERSIONLOCK_TOKEN: ${{ inputs.token }}
+        VERSIONLOCK_URL: ${{ inputs.url }}
+        VERSIONLOCK_SCOPE: ${{ inputs.scope }}
+        VERSIONLOCK_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_WAIT: ${{ inputs.wait }}
+        INPUT_ROOT: ${{ inputs.root }}
+        INPUT_RECURSIVE: ${{ inputs.recursive }}
+        INPUT_FILES: ${{ inputs.files }}
+        INPUT_RUNTIME: ${{ inputs.runtime }}
+        INPUT_PLATFORM: ${{ inputs.platform }}
+      # Inputs reach the script as variables, never as script text.
+      run: |
+        args=(push --root "$INPUT_ROOT" --wait "$INPUT_WAIT")
+        if [ "$INPUT_RECURSIVE" = true ]; then args+=(-r); fi
+        while IFS= read -r line; do
+          if [ -n "$line" ]; then args+=(--runtime "$line"); fi
+        done <<< "$INPUT_RUNTIME"
+        if [ -n "$INPUT_PLATFORM" ]; then args+=(--platform "$INPUT_PLATFORM"); fi
+        args+=(--)
+        while IFS= read -r line; do
+          if [ -n "$line" ]; then args+=("$line"); fi
+        done <<< "$INPUT_FILES"
+        versionlock "${args[@]}"

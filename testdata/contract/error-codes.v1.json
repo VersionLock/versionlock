@@ -1,0 +1,19 @@
+{
+  "codes": [
+    {"code": "unauthorized", "status": 401},
+    {"code": "site_disabled", "status": 403},
+    {"code": "account_suspended", "status": 403},
+    {"code": "not_found", "status": 404},
+    {"code": "unknown_route", "status": 404},
+    {"code": "method_not_allowed", "status": 405},
+    {"code": "too_large", "status": 413},
+    {"code": "malformed_json", "status": 400},
+    {"code": "unsupported_contract", "status": 400},
+    {"code": "invalid_field", "status": 422},
+    {"code": "rate_limited", "status": 429},
+    {"code": "unavailable", "status": 503},
+    {"code": "internal_error", "status": 500}
+  ],
+  "failure_codes": ["invalid_snapshot", "gave_up", "site_missing"],
+  "unparsed_reasons": ["no_parser", "parse_error", "empty"]
+}

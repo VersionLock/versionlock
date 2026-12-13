@@ -1,0 +1,47 @@
+# VersionLock for GitLab CI: sends the project's lockfiles to VersionLock as a
+# site's snapshot and, with VERSIONLOCK_FAIL_ON, fails the job on open
+# findings. https://github.com/VersionLock/versionlock
+#
+#   include:
+#     - remote: https://raw.githubusercontent.com/VersionLock/versionlock/v1.0.0/gitlab/versionlock.gitlab-ci.yml
+#
+#   versionlock:
+#     extends: .versionlock
+#     variables:
+#       VERSIONLOCK_FAIL_ON: high
+#
+# Set VERSIONLOCK_TOKEN, the site's token, as a masked CI/CD variable.
+# Exit code 4 means no result came within VERSIONLOCK_WAIT; to let that
+# pass, add `allow_failure: {exit_codes: [4]}` to the job.
+
+.versionlock:
+  image: alpine:3
+  variables:
+    VERSIONLOCK_VERSION: latest       # or a release, such as 1.0.0
+    VERSIONLOCK_SCOPE: deployed       # or repository
+    VERSIONLOCK_FAIL_ON: none         # critical, high, medium, low or any
+    VERSIONLOCK_WAIT: 2m
+    VERSIONLOCK_ROOT: .
+    VERSIONLOCK_ARGS: ""              # more flags, such as -r --runtime php=8.3.14
+    VERSIONLOCK_RELEASES: https://github.com/VersionLock/versionlock/releases
+  script:
+    - |
+      set -eu
+      case "$(uname -m)" in
+        x86_64) arch=amd64 ;;
+        aarch64) arch=arm64 ;;
+        *) echo "versionlock: no build for $(uname -m)" >&2; exit 1 ;;
+      esac
+      case "$VERSIONLOCK_VERSION" in
+        latest) url="$VERSIONLOCK_RELEASES/latest/download" ;;
+        v*) url="$VERSIONLOCK_RELEASES/download/$VERSIONLOCK_VERSION" ;;
+        *) url="$VERSIONLOCK_RELEASES/download/v$VERSIONLOCK_VERSION" ;;
+      esac
+      name="versionlock_linux_${arch}.tar.gz"
+      bin="$(mktemp -d)"
+      wget -q -O "$bin/$name" "$url/$name"
+      wget -q -O "$bin/checksums.txt" "$url/checksums.txt"
+      (cd "$bin" && grep " $name\$" checksums.txt | sha256sum -c >/dev/null 2>&1) || {
+        echo "versionlock: $name does not match checksums.txt" >&2; exit 1; }
+      tar -xzf "$bin/$name" -C "$bin"
+      "$bin/versionlock" push --root "$VERSIONLOCK_ROOT" --wait "$VERSIONLOCK_WAIT" $VERSIONLOCK_ARGS

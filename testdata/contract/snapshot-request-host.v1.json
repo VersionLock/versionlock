@@ -1,0 +1,72 @@
+{
+  "contract": 1,
+  "scope": "deployed",
+  "collected_at": "2026-12-12T03:00:00Z",
+  "collector": {
+    "name": "versionlock-host",
+    "version": "1.1.0"
+  },
+  "files": [],
+  "packages": [
+    {
+      "ecosystem": "Debian:12",
+      "name": "openssh",
+      "version": "1:9.2p1-2+deb12u3",
+      "direct": null
+    },
+    {
+      "ecosystem": "Debian:12",
+      "name": "openssl",
+      "version": "3.0.15-1~deb12u1",
+      "direct": null
+    },
+    {
+      "ecosystem": "Debian:12",
+      "name": "glibc",
+      "version": "2.36-9+deb12u9",
+      "direct": null
+    }
+  ],
+  "runtime": [],
+  "platform": {
+    "product": "debian",
+    "version": "12.8"
+  },
+  "services": [
+    {
+      "name": "php8.3",
+      "kind": "installed",
+      "product": "php",
+      "version": "8.3.14",
+      "image": null
+    },
+    {
+      "name": "php7.4",
+      "kind": "installed",
+      "product": "php",
+      "version": "7.4.33",
+      "image": null
+    },
+    {
+      "name": "nginx",
+      "kind": "installed",
+      "product": "nginx",
+      "version": "1.22.1",
+      "image": null
+    },
+    {
+      "name": "db",
+      "kind": "container",
+      "product": "mariadb",
+      "version": "10.6.20",
+      "image": "docker.io/library/mariadb:10.6"
+    },
+    {
+      "name": "db",
+      "kind": "container",
+      "product": "ubuntu",
+      "version": "22.04",
+      "image": "docker.io/library/mariadb:10.6"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "contract": 1,
+  "scope": "deployed",
+  "collected_at": "2026-12-11T10:00:00Z",
+  "collector": {
+    "name": "versionlock-drupal",
+    "version": "1.0.0"
+  },
+  "files": [
+    {
+      "path": "composer.lock",
+      "content": "{\n    \"_readme\": [\n        \"This file locks the dependencies of your project to a known state\"\n    ],\n    \"content-hash\": \"3f1c0b8e2a\",\n    \"packages\": [\n        {\n            \"name\": \"drupal/core\",\n            \"version\": \"10.2.0\",\n            \"type\": \"drupal-core\"\n        },\n        {\n            \"name\": \"drupal/webform\",\n            \"version\": \"6.2.0\",\n            \"type\": \"drupal-module\"\n        },\n        {\n            \"name\": \"symfony/http-foundation\",\n            \"version\": \"v6.4.0\",\n            \"type\": \"library\"\n        }\n    ],\n    \"packages-dev\": [\n        {\n            \"name\": \"phpunit/phpunit\",\n            \"version\": \"10.5.0\",\n            \"type\": \"library\"\n        }\n    ]\n}\n"
+    },
+    {
+      "path": "web/README.txt",
+      "content": "Not a lockfile.\n"
+    }
+  ],
+  "packages": [
+    {
+      "ecosystem": "WordPress:Plugin",
+      "name": "WooCommerce",
+      "version": "9.4.2",
+      "direct": true
+    }
+  ],
+  "runtime": [
+    {
+      "product": "php",
+      "version": "8.3.14"
+    },
+    {
+      "product": "mariadb",
+      "version": "11.4.4"
+    }
+  ],
+  "platform": {
+    "product": "drupal",
+    "version": "10.2.0"
+  }
+}
