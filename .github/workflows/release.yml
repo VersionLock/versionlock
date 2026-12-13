@@ -11,6 +11,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      # uses: VersionLock/versionlock@v2 must install a 2.x CLI: the action's
+      # default version is the major of the tag it is released under.
+      - name: Check the action's default CLI
+        run: |
+          major="${GITHUB_REF_NAME%%.*}"
+          major="${major#v}"
+          default="$(awk '$1 == "version:" { found = 1 } found && $1 == "default:" { print $2; exit }' action.yml | tr -d "'\"")"
+          if [ "$default" != "$major" ]; then
+            echo "::error file=action.yml::the version input defaults to $default; a $GITHUB_REF_NAME release needs $major, or @v$major installs another major's CLI"
+            exit 1
+          fi
       - uses: actions/setup-go@v6
         with:
           go-version-file: go.mod

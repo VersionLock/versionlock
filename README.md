@@ -58,6 +58,8 @@ go install github.com/VersionLock/versionlock/cmd/versionlock@latest
 ```
 
 `install.sh` checks the archive against the release's `checksums.txt`.
+`VERSION` takes a release, `1` or `1.2` for the newest 1.x or 1.2.x, or
+`latest`, the default.
 
 ## `versionlock push`
 
@@ -224,8 +226,10 @@ Without systemd (Alpine, FreeBSD), from cron:
 
 The job summary lists the findings. Inputs: `token`, `fail-on`, `scope`,
 `wait`, `root`, `recursive`, `files` and `runtime` (one per line),
-`platform`, `url`, and `version` (the CLI release, `latest` by default; pin
-one for repeatable builds).
+`platform`, `url`, and `version`: the CLI release, by default `1`, the newest
+1.x, which the action looks up in GitHub's API with the job's token. `1.2`
+takes the newest 1.2.x and `latest` the newest of all; pin one, such as
+`1.0.0`, for repeatable builds.
 
 ## GitLab CI
 
@@ -250,7 +254,8 @@ the release archives. `testdata/contract` holds the snapshot API's fixtures,
 kept in step with VersionLock's own: the tests check the client, its error
 codes and its lockfile discovery against them. A tag `v1.2.3` publishes a
 release and moves `v1` to it, which `uses: VersionLock/versionlock@v1`
-follows.
+follows. A new major also sets the action's default `version` to it: the
+release refuses a tag whose major is not that default.
 
 ## License
 

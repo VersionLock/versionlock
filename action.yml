@@ -37,8 +37,9 @@ inputs:
     description: The API address.
     default: https://versionlock.com/api/v1
   version:
-    description: The CLI release to use, such as 1.0.0, or latest.
-    default: latest
+    description: 'The CLI release: 1, the newest 1.x (the default); 1.2, the newest 1.2.x; one release, such as 1.0.0; or latest.'
+    # This action's own major: release.yml refuses a release whose tag has another.
+    default: '1'
 
 runs:
   using: composite
@@ -49,6 +50,9 @@ runs:
         VERSION: ${{ inputs.version }}
         DEST: ${{ runner.temp }}/versionlock
         ACTION_PATH: ${{ github.action_path }}
+        # Only to look the newest release up in GitHub's API without its limit
+        # on anonymous requests; never sent off github.com.
+        GITHUB_TOKEN: ${{ github.server_url == 'https://github.com' && github.token || '' }}
       run: |
         sh "$ACTION_PATH/scripts/install.sh"
         echo "$DEST" >> "$GITHUB_PATH"
