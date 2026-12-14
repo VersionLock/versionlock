@@ -35,8 +35,16 @@ VersionLock parses the files and does not keep them.
 - Ruby `Gemfile.lock`, Go `go.mod`, Rust `Cargo.lock`, .NET `packages.lock.json`, Elixir `mix.lock`, Dart `pubspec.lock`
 - Java: `pom.xml`, `gradle.lockfile`
 - SBOMs: CycloneDX (`bom.json`, `*.cdx.json`) and SPDX (`*.spdx.json`)
+- GitHub Actions: the workflows in `.github/workflows`, for the actions they use
 
-Without file names it sends every lockfile in the project's folder. With
+An action pinned to a release tag (`@v4.1.2`) is checked against GitHub's
+advisories. A floating tag (`@v4`) is reported only when every `v4` release is
+affected. A commit SHA is read as the release in its comment
+(`@<sha> # v4.1.2`, as Dependabot and Renovate pin); without one, a commit or a
+branch cannot be placed among the releases and is an unknown version.
+
+Without file names it sends every lockfile in the project's folder, and its
+`.github/workflows`. With
 `-r` it looks in subfolders too, but not in hidden folders, `node_modules`,
 `vendor`, `testdata` or `fixtures`, nor in the folders `composer.json`
 installs packages into (`extra.installer-paths`, such as Drupal core and
@@ -235,7 +243,7 @@ takes the newest 1.2.x and `latest` the newest of all; pin one, such as
 
 ```yaml
 include:
-  - remote: https://raw.githubusercontent.com/VersionLock/versionlock/v1.0.0/gitlab/versionlock.gitlab-ci.yml
+  - remote: https://raw.githubusercontent.com/VersionLock/versionlock/v1.0.2/gitlab/versionlock.gitlab-ci.yml
 
 versionlock:
   extends: .versionlock

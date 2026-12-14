@@ -1,5 +1,6 @@
 // Package lockfiles finds the files a snapshot sends: those whose names the
-// API has a parser for (snapshot-api.md §3.3).
+// API has a parser for (snapshot-api.md §3.3), and the repository's GitHub
+// Actions workflows, which name the actions it uses.
 package lockfiles
 
 import (
@@ -48,6 +49,8 @@ func Parsed(p string) bool {
 	}
 	b := path.Base(p)
 	switch {
+	case Workflow(p):
+		return true
 	case names[b]:
 		return true
 	case strings.HasPrefix(b, "pylock.") && strings.HasSuffix(b, ".toml"):
@@ -64,6 +67,32 @@ func Parsed(p string) bool {
 	return false
 }
 
+// Workflow reports whether a path is a GitHub Actions workflow: a YAML file
+// directly in a .github/workflows folder.
+func Workflow(p string) bool {
+	d := path.Dir(p)
+	return (d == workflows || strings.HasSuffix(d, "/"+workflows)) &&
+		(strings.HasSuffix(p, ".yml") || strings.HasSuffix(p, ".yaml"))
+}
+
+// workflows is where GitHub runs workflows from: the root's only.
+const workflows = ".github/workflows"
+
+// rootWorkflows lists root/.github/workflows' workflows, relative to root.
+func rootWorkflows(root string) []string {
+	entries, err := os.ReadDir(filepath.Join(root, filepath.FromSlash(workflows)))
+	if err != nil {
+		return nil
+	}
+	var out []string
+	for _, e := range entries {
+		if p := workflows + "/" + e.Name(); e.Type().IsRegular() && Workflow(p) {
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
 // skipped folders, wherever they are, when walking.
 var skipped = map[string]bool{
 	"node_modules":     true,
@@ -76,8 +105,9 @@ var skipped = map[string]bool{
 	"__fixtures__":     true,
 }
 
-// Find returns the parsed files under root, relative to it with "/", sorted.
-// Without recursive it looks only in root itself. Walking, it skips hidden
+// Find returns the parsed files under root, relative to it with "/", sorted,
+// and the root's GitHub Actions workflows after them. Without recursive it
+// looks only in root itself, and its .github/workflows. Walking, it skips hidden
 // folders, those above, and the folders the root composer.json installs
 // packages into (Drupal core, contrib modules and themes, libraries): their
 // lockfiles describe how those packages are built, not what the site runs.
@@ -93,7 +123,7 @@ func Find(root string, recursive bool) ([]string, error) {
 				out = append(out, e.Name())
 			}
 		}
-		return out, nil
+		return append(out, rootWorkflows(root)...), nil
 	}
 	installed := installerPaths(root)
 	var out []string
@@ -125,7 +155,7 @@ func Find(root string, recursive bool) ([]string, error) {
 		return nil
 	})
 	slices.Sort(out)
-	return out, err
+	return append(out, rootWorkflows(root)...), err
 }
 
 // installerPaths reads extra.installer-paths of root/composer.json: each

@@ -83,6 +83,30 @@ func TestFindSkipsWhatThePackagesBringAlong(t *testing.T) {
 	}
 }
 
+func TestTheRootsWorkflowsAreFoundEitherWay(t *testing.T) {
+	root := tree(t, map[string]string{
+		"composer.lock":                       "{}",
+		"app/package-lock.json":               "{}",
+		".github/workflows/test.yml":          "",
+		".github/workflows/deploy.yaml":       "",
+		".github/workflows/scripts/build.yml": "",
+		".github/dependabot.yml":              "",
+		"app/.github/workflows/ci.yml":        "",
+	})
+	for recursive, want := range map[bool][]string{
+		false: {"composer.lock", ".github/workflows/deploy.yaml", ".github/workflows/test.yml"},
+		true:  {"app/package-lock.json", "composer.lock", ".github/workflows/deploy.yaml", ".github/workflows/test.yml"},
+	} {
+		got, err := Find(root, recursive)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if !slices.Equal(got, want) {
+			t.Errorf("recursive %v: %v", recursive, got)
+		}
+	}
+}
+
 func TestRel(t *testing.T) {
 	root := tree(t, map[string]string{"app/composer.lock": ""})
 	got, err := Rel(root, filepath.Join(root, "app", "composer.lock"))
